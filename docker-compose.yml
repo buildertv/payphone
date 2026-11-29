@@ -1,0 +1,20 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    volumes:
+      - pay_data:/data
+      - ./.dev.vars:/app/.dev.vars:ro
+    ports:
+      - "8787:8787"
+
+  cron:
+    image: curlimages/curl:latest
+    restart: unless-stopped
+    depends_on: [app]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - 'while true; do sleep 120; curl -fsS http://app:8787/cdn-cgi/handler/scheduled || true; done'
+
+volumes:
+  pay_data:
