@@ -5,8 +5,8 @@ services:
     volumes:
       - pay_data:/data
       - ./.dev.vars:/app/.dev.vars:ro
-    ports:
-      - "8787:8787"
+    networks:
+      - proxy
 
   cron:
     image: curlimages/curl:latest
@@ -14,7 +14,11 @@ services:
     depends_on: [app]
     entrypoint: ["/bin/sh", "-c"]
     command:
-      - 'while true; do sleep 120; curl -fsS http://app:8787/cdn-cgi/handler/scheduled || true; done'
+      - 'while true; do sleep 120; curl -fsSk https://app:8787/cdn-cgi/handler/scheduled || true; done'
 
 volumes:
   pay_data:
+
+networks:
+  proxy:
+    external: true
